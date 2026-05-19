@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>École Excellence — Portail de gestion</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='20' font-size='20'>🏫</text></svg>">
+</head>
+<body>
+
+<!-- ═══════════════════════ ÉCRAN DE CONNEXION ═══════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div>
+        <div class="login-logo-title">École Excellence</div>
+        <div class="login-logo-sub">Portail de gestion scolaire</div>
+      </div>
+    </div>
+    <div class="login-title">Bienvenue 👋</div>
+    <div class="login-sub">Connectez-vous pour accéder au portail</div>
+    <div class="login-error" id="login-error">Identifiants incorrects</div>
+    <div class="form-group">
+      <label class="form-label">Adresse email</label>
+      <input class="form-input" id="login-email" type="email" placeholder="admin@ecole.bj" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mot de passe</label>
+      <input class="form-input" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary" id="btn-login" onclick="login()" style="width:100%;padding:10px;font-size:14px;margin-top:8px">
+      Se connecter
+    </button>
+    <div style="margin-top:20px;padding:12px;background:var(--surface);border-radius:8px;font-size:12px;color:var(--text-2)">
+      <strong>Comptes de démonstration :</strong><br>
+      Admin : admin@ecole.bj / admin1234<br>
+      Prof : (voir data/professeurs.json) / prof1234
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ APPLICATION PRINCIPALE ══════════════════ -->
+<div id="app">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div>
+        <div class="sidebar-logo-name">École Excellence</div>
+        <div class="sidebar-logo-year">Année 2025–2026</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+
+      <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        <span>Tableau de bord</span>
+      </div>
+
+      <div class="nav-item" data-page="eleves" onclick="navigate('eleves')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Élèves</span>
+        <span class="nav-badge" id="badge-eleves">—</span>
+      </div>
+
+      <div class="nav-item" data-page="notes" onclick="navigate('notes')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <span>Notes & Bulletins</span>
+      </div>
+
+      <div class="nav-item" data-page="absences" onclick="navigate('absences')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+          <line x1="10" y1="14" x2="14" y2="18"/>
+          <line x1="14" y1="14" x2="10" y2="18"/>
+        </svg>
+        <span>Absences</span>
+        <span class="nav-badge" id="badge-absences">—</span>
+      </div>
+
+      <div class="nav-section-label">Organisation</div>
+
+      <div class="nav-item" data-page="profs" onclick="navigate('profs')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        <span>Professeurs</span>
+        <span class="nav-badge" id="badge-profs">—</span>
+      </div>
+
+      <div class="nav-item" data-page="classes" onclick="navigate('classes')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Classes</span>
+      </div>
+
+      <div class="nav-item" data-page="agenda" onclick="navigate('agenda')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Emploi du temps</span>
+      </div>
+
+      <div class="nav-section-label">Administration</div>
+
+      <div class="nav-item" data-page="params" onclick="navigate('params')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+          <path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>
+        </svg>
+        <span>Paramètres</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar-circle" id="user-initials">AD</div>
+        <div>
+          <div class="user-name" id="user-fullname">Admin</div>
+          <div class="user-role" id="user-role-label">Directeur</div>
+        </div>
+        <button class="btn-logout" onclick="logout()" title="Déconnexion">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Zone principale ── -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Tableau de bord</div>
+        <div class="topbar-sub" id="topbar-sub">Vue d'ensemble — Année 2025–2026</div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="topbar-search-input" placeholder="Rechercher élève, prof...">
+      </div>
+    </header>
+
+    <!-- Pages -->
+    <main class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div id="dash-stats">
+          <div class="loader"><div class="spinner"></div> Chargement...</div>
+        </div>
+      </div>
+
+      <!-- ÉLÈVES -->
+      <div class="page" id="page-eleves"></div>
+
+      <!-- NOTES -->
+      <div class="page" id="page-notes"></div>
+
+      <!-- ABSENCES -->
+      <div class="page" id="page-absences"></div>
+
+      <!-- PROFESSEURS -->
+      <div class="page" id="page-profs"></div>
+
+      <!-- CLASSES -->
+      <div class="page" id="page-classes"></div>
+
+      <!-- AGENDA -->
+      <div class="page" id="page-agenda"></div>
+
+      <!-- PARAMÈTRES -->
+      <div class="page" id="page-params"></div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════ MODALS ═══════════════════════════════════════ -->
+
+<!-- Modal : Inscrire / Modifier un élève -->
+<div class="modal-backdrop" id="modal-eleve">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-eleve-title">Inscrire un élève</span>
+      <button class="modal-close" onclick="closeModal('modal-eleve')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">Informations personnelles</div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Prénom *</label>
+          <input class="form-input" id="f-prenom" placeholder="ex: Kofi">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nom *</label>
+          <input class="form-input" id="f-nom" placeholder="ex: Amara">
+        </div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Sexe *</label>
+          <select class="form-select" id="f-sexe">
+            <option value="">Sélectionner</option>
+            <option value="M">Masculin</option>
+            <option value="F">Féminin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Classe *</label>
+          <select class="form-select" id="f-classe">
+            <option value="">Sélectionner</option>
+            <option>6ème A</option><option>6ème B</option>
+            <option>5ème A</option><option>5ème B</option>
+            <option>4ème A</option><option>4ème B</option>
+            <option>3ème A</option><option>3ème B</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Date de naissance</label>
+          <input class="form-input" id="f-dob" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lieu de naissance</label>
+          <input class="form-input" id="f-lieu" placeholder="ex: Cotonou">
+        </div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 12px">Informations du parent / tuteur</div>
+      <div class="form-group">
+        <label class="form-label">Nom complet du parent *</label>
+        <input class="form-input" id="f-parent" placeholder="ex: Amadou Amara">
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Téléphone *</label>
+          <input class="form-input" id="f-tel" type="tel" placeholder="+229 97 00 00 00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email parent</label>
+          <input class="form-input" id="f-email" type="email" placeholder="parent@email.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Adresse</label>
+        <input class="form-input" id="f-adresse" placeholder="Quartier, ville...">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-eleve')">Annuler</button>
+      <button class="btn btn-primary" id="btn-save-eleve" onclick="saveEleve(null)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : Profil élève (vue) -->
+<div class="modal-backdrop" id="modal-view">
+  <div class="modal" style="width:600px;max-width:95vw">
+    <div class="modal-header">
+      <span class="modal-title">Profil élève</span>
+      <button class="modal-close" onclick="closeModal('modal-view')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Modal : Bulletin complet -->
+<div class="modal-backdrop" id="modal-bulletin">
+  <div class="modal" style="width:660px;max-width:95vw">
+    <div class="modal-header">
+      <span class="modal-title">Bulletin scolaire</span>
+      <div class="flex gap-2">
+        <button class="btn btn-sm" onclick="window.print()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimer
+        </button>
+        <button class="modal-close" onclick="closeModal('modal-bulletin')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body" style="padding:0"></div>
+  </div>
+</div>
+
+<!-- Modal : Ajouter / Modifier un professeur -->
+<div class="modal-backdrop" id="modal-prof">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-prof-title">Ajouter un professeur</span>
+      <button class="modal-close" onclick="closeModal('modal-prof')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Prénom *</label>
+          <input class="form-input" id="pf-prenom" placeholder="ex: Paul">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nom *</label>
+          <input class="form-input" id="pf-nom" placeholder="ex: Bertrand">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input class="form-input" id="pf-email" type="email" placeholder="prof@ecole.bj">
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Téléphone</label>
+          <input class="form-input" id="pf-tel" type="tel" placeholder="+229...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Matière principale *</label>
+          <select class="form-select" id="pf-matiere">
+            <option>Mathématiques</option><option>Français</option>
+            <option>Sciences</option><option>Histoire-Géographie</option>
+            <option>Anglais</option><option>Éducation physique</option>
+            <option>Arts plastiques</option><option>Informatique</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Heures / semaine</label>
+          <input class="form-input" id="pf-heures" type="number" placeholder="18">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Salaire (FCFA)</label>
+          <input class="form-input" id="pf-salaire" type="number" placeholder="200000">
+        </div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Statut</label>
+          <select class="form-select" id="pf-statut">
+            <option value="actif">Actif</option>
+            <option value="conge">En congé</option>
+            <option value="inactif">Inactif</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe (laisser vide = inchangé)</label>
+          <input class="form-input" id="pf-password" type="password" placeholder="••••••••">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-prof')">Annuler</button>
+      <button class="btn btn-primary" id="btn-save-prof">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : Enregistrer une absence -->
+<div class="modal-backdrop" id="modal-absence">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Enregistrer une absence</span>
+      <button class="modal-close" onclick="closeModal('modal-absence')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Classe</label>
+        <select class="form-select" id="abs-classe" onchange="loadElevesForAbsence()">
+          <option value="">Sélectionner une classe</option>
+          <option>6ème A</option><option>6ème B</option>
+          <option>5ème A</option><option>5ème B</option>
+          <option>4ème A</option><option>4ème B</option>
+          <option>3ème A</option><option>3ème B</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Élève</label>
+        <select class="form-select" id="abs-eleve">
+          <option value="">Sélectionner d'abord une classe</option>
+        </select>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input class="form-input" id="abs-date" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cours concerné</label>
+          <select class="form-select" id="abs-cours">
+            <option>Mathématiques</option><option>Français</option>
+            <option>Sciences</option><option>Histoire-Géographie</option>
+            <option>Anglais</option><option>Éducation physique</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Motif</label>
+        <select class="form-select" id="abs-motif">
+          <option>Sans motif</option><option>Maladie</option>
+          <option>Raison familiale</option><option>Rendez-vous médical</option><option>Autre</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-absence')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveAbsence()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Scripts -->
+<script src="js/app.js"></script>
+<script>
+// Fonctions supplémentaires liées au HTML
+
+async function loadElevesForAbsence() {
+  const classe = document.getElementById('abs-classe').value;
+  if (!classe) return;
+  const data = await api('GET', `/eleves?classe=${encodeURIComponent(classe)}&limit=50`);
+  if (!data) return;
+  document.getElementById('abs-eleve').innerHTML =
+    `<option value="">Sélectionner un élève</option>` +
+    data.data.map(e => `<option value="${e._id}">${e.prenom} ${e.nom}</option>`).join('');
+}
+
+async function saveAbsence() {
+  const body = {
+    eleve_id: document.getElementById('abs-eleve').value,
+    date: document.getElementById('abs-date').value,
+    cours: document.getElementById('abs-cours').value,
+    motif: document.getElementById('abs-motif').value,
+    justifiee: false
+  };
+  if (!body.eleve_id || !body.date) { toast('Veuillez remplir tous les champs', 'warning'); return; }
+  await api('POST', '/absences', body);
+  toast('Absence enregistrée', 'success');
+  closeModal('modal-absence');
+  if (STATE.page === 'absences') loadAbsences();
+}
+
+// Initialiser la date d'absence à aujourd'hui
+document.getElementById('abs-date').valueAsDate = new Date();
+
+// Mettre à jour les badges de la sidebar après chargement du dashboard
+const _origLoadDashboard = loadDashboard;
+window.loadDashboard = async function() {
+  await _origLoadDashboard();
+  const d = await api('GET', '/dashboard');
+  if (!d) return;
+  const be = document.getElementById('badge-eleves');
+  const bp = document.getElementById('badge-profs');
+  const ba = document.getElementById('badge-absences');
+  if (be) be.textContent = d.stats.total_eleves;
+  if (bp) bp.textContent = d.stats.total_profs;
+  if (ba) ba.textContent = d.stats.absences_non_justifiees;
+};
+</script>
+</body>
+</html>
